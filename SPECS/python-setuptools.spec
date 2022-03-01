@@ -28,7 +28,7 @@
 Name:           python-setuptools
 # When updating, update the bundled libraries versions bellow!
 Version:        53.0.0
-Release:        8%{?dist}
+Release:        10%{?dist}
 Summary:        Easily build and distribute Python packages
 # setuptools is MIT
 # appdirs is MIT
@@ -41,6 +41,19 @@ Summary:        Easily build and distribute Python packages
 License:        MIT and (BSD or ASL 2.0)
 URL:            https://pypi.python.org/pypi/%{srcname}
 Source0:        %{pypi_source %{srcname} %{version}}
+
+# Two backports related to the License-File metadata field
+# Fixes https://bugzilla.redhat.com/2033994
+#
+# license_files - Add support for glob patterns + add default patterns
+# https://github.com/pypa/setuptools/pull/2620
+# included in setuptools 56+
+#
+# Add License-File field to package metadata
+# https://github.com/pypa/setuptools/pull/2645
+# included in setuptools 57+
+# depends on the previous one
+Patch1:         license-file-metadata.patch
 
 BuildArch:      noarch
 
@@ -212,6 +225,15 @@ PYTHONPATH=$(pwd) %pytest --ignore=pavement.py
 
 
 %changelog
+* Tue Feb 08 2022 Tomas Orsava <torsava@redhat.com> - 53.0.0-10
+- Add automatically generated Obsoletes tag with the python39- prefix
+  for smoother upgrade from RHEL8
+- Related: rhbz#1990421
+
+* Wed Jan 12 2022 Miro Hrončok <mhroncok@redhat.com> - 53.0.0-9
+- Add License-File field to package metadata
+- Resolves: rhbz#2033994
+
 * Wed Nov 24 2021 Tomas Orsava <torsava@redhat.com> - 53.0.0-8
 - Conflict with old Python versions that use the old unversioned wheel location
 - Resolves: rhbz#1982668
