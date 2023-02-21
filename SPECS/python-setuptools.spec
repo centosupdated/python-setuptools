@@ -35,7 +35,7 @@
 
 Name:           python-setuptools
 Version:        39.2.0
-Release:        6%{?dist}
+Release:        6%{?dist}.1
 Summary:        Easily build and distribute Python packages
 
 Group:          Applications/System
@@ -48,6 +48,11 @@ Source0:        https://files.pythonhosted.org/packages/source/s/%{srcname}/%{sr
 # We need to create it if it doesn't exist
 # https://bugzilla.redhat.com/show_bug.cgi?id=1576924
 Patch0:         create-site-packages.patch
+
+# Security fix for CVE-2022-40897
+# Regular Expression Denial of Service (ReDoS) in package_index.py
+# Resolved upstream: https://github.com/pypa/setuptools/commit/43a9c9bfa6aa626ec2a22540bea28d2ca77964be
+Patch1:         CVE-2022-40897.patch
 
 BuildArch:      noarch
 
@@ -304,6 +309,10 @@ PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=$(pwd) py.test-%{python3_version} --ignore=
 
 
 %changelog
+* Wed Jan 11 2023 Charalampos Stratakis <cstratak@redhat.com> - 39.2.0-6.1
+- Security fix for CVE-2022-40897
+Resolves: rhbz#2158559
+
 * Wed Mar 25 2020 Charalampos Stratakis <cstratak@redhat.com> - 39.2.0-6
 - Create /usr/local/lib/pythonX.Y when needed
 Resolves: rhbz#1808301
