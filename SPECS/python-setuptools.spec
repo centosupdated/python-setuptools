@@ -28,7 +28,7 @@
 Name:           python-setuptools
 # When updating, update the bundled libraries versions bellow!
 Version:        53.0.0
-Release:        10%{?dist}
+Release:        12%{?dist}
 Summary:        Easily build and distribute Python packages
 # setuptools is MIT
 # appdirs is MIT
@@ -54,6 +54,15 @@ Source0:        %{pypi_source %{srcname} %{version}}
 # included in setuptools 57+
 # depends on the previous one
 Patch1:         license-file-metadata.patch
+
+# Fix case sensitivity of entry point names and keys in setup.cfg
+# Fixes https://bugzilla.redhat.com/2124281
+Patch2:         https://github.com/pypa/setuptools/pull/2580.patch
+
+# Security fix for CVE-2022-40897
+# Regular Expression Denial of Service (ReDoS) in package_index.py
+# Resolved upstream: https://github.com/pypa/setuptools/commit/43a9c9bfa6aa626ec2a22540bea28d2ca77964be
+Patch3:         CVE-2022-40897.patch
 
 BuildArch:      noarch
 
@@ -225,6 +234,14 @@ PYTHONPATH=$(pwd) %pytest --ignore=pavement.py
 
 
 %changelog
+* Wed Jan 11 2023 Charalampos Stratakis <cstratak@redhat.com> - 53.0.0-12
+- Security fix for CVE-2022-40897
+Resolves: rhbz#2158559
+
+* Wed Sep 07 2022 Miro Hrončok <mhroncok@redhat.com> - 53.0.0-11
+- Fix case sensitivity of entry point names and keys in setup.cfg
+- Resolves: rhbz#2124281
+
 * Tue Feb 08 2022 Tomas Orsava <torsava@redhat.com> - 53.0.0-10
 - Add automatically generated Obsoletes tag with the python39- prefix
   for smoother upgrade from RHEL8
